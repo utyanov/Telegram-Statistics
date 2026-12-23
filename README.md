@@ -1,46 +1,37 @@
-## Telegram messenger for Android
+# Telegram Statistics
 
-[Telegram](https://telegram.org) is a messaging app with a focus on speed and security. It’s superfast, simple and free.
-This repo contains the official source code for [Telegram App for Android](https://play.google.com/store/apps/details?id=org.telegram.messenger).
+A message statistics concept for Telegram on Android. This is an unofficial fork of [Telegram for Android](https://github.com/DrKLO/Telegram) 13.4.6, not affiliated with the Telegram team.
 
-## Creating your Telegram Application
+The new screen opens from **Settings → Statistics** and shows what you send, how much, and in which chats.
 
-We welcome all developers to use our API and source code to create applications on our platform.
-There are several things we require from **all developers** for the moment.
+> **Note:** accurate statistics require server support. This concept counts only the messages stored on your device, so history that was never loaded is missing from the numbers.
 
-1. [**Obtain your own api_id**](https://core.telegram.org/api/obtaining_api_id) for your application.
-2. Please **do not** use the name Telegram for your app — or make sure your users understand that it is unofficial.
-3. Kindly **do not** use our standard logo (white paper plane in a blue circle) as your app's logo.
-3. Please study our [**security guidelines**](https://core.telegram.org/mtproto/security_guidelines) and take good care of your users' data and privacy.
-4. Please remember to publish **your** code too in order to comply with the licences.
+## Features
 
-### API, Protocol documentation
+- **Chart by message type:** text, photos, videos, voice messages, video messages, stickers, GIFs, music and files, each with its share and count. Tap a type to hide or show it in the chart.
+- **Periods:** day, week, month, year and all time. Use the arrows to move between periods or pick a specific day in the calendar.
+- **Active chats:** sorted by the number of your messages in the selected period, with filters for all, private chats, groups, channels and bots.
+- **Pinning:** long-press to select up to 10 chats, then pin or unpin them within the statistics screen. Telegram’s pin limits apply.
+- **Search:** find a chat by name, with the same filters.
 
-Telegram API manuals: https://core.telegram.org/api
+## How counting works
 
-MTproto protocol manuals: https://core.telegram.org/mtproto
+- Your outgoing messages and everything in Saved Messages are counted. Service messages are not.
+- Data comes from the app’s local database.
+- The screen does not request history from the server and does not send the results anywhere.
+- Chats pinned in statistics are saved in the app settings on your device.
 
-### Compilation Guide
+## Changes from the original
 
-**Note**: In order to support [reproducible builds](https://core.telegram.org/reproducible-builds), this repo contains dummy release.keystore,  google-services.json and filled variables inside BuildVars.java. Before publishing your own APKs please make sure to replace all these files with your own.
+All paths are relative to `TMessagesProj/src/main/java/org/telegram/ui/`.
 
-You will require Android Studio 2025.1.4, Android NDK 27.2.12479018 and Android SDK 36.
+| File | Change |
+| --- | --- |
+| `StatisticsActivity.java` | New statistics screen |
+| `SettingsActivity.java` | “Statistics” entry in Settings |
+| `Components/CacheChart.java` | The chart can show counts, not only file sizes |
+| `Components/Premium/LimitReachedBottomSheet.java` | The pin limit sheet accepts a preset value |
 
-1. Clone the Telegram source code with its submodules:
-   ```bash
-   git clone --recursive --shallow-submodules https://github.com/DrKLO/Telegram.git Telegram
-   ```
-   In case you forgot the `--recursive` flag, change to the `Telegram` directory and run:
-   ```bash
-   git submodule init && git submodule update --init --recursive --depth=1
-   ```
-2. Copy your release.keystore into TMessagesProj/config
-3. Fill out RELEASE_KEY_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_STORE_PASSWORD in gradle.properties to access your  release.keystore
-4.  Go to https://console.firebase.google.com/, create two android apps with application IDs org.telegram.messenger and org.telegram.messenger.beta, turn on firebase messaging and download google-services.json, which should be copied to the same folder as TMessagesProj.
-5. Open the project in the Studio (note that it should be opened, NOT imported).
-6. Fill out values in TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java – there’s a link for each of the variables showing where and which data to obtain.
-7. You are ready to compile Telegram.
+## License
 
-### Localization
-
-We moved all translations to https://translations.telegram.org/en/android/. Please use it.
+Like the original, this project is distributed under the [GNU GPL](LICENSE). If you publish a build, publish its source code too.
