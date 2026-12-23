@@ -1,6 +1,9 @@
 package org.telegram.ui;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
+import static org.telegram.messenger.LocaleController.formatPluralString;
+import static org.telegram.messenger.LocaleController.formatString;
+import static org.telegram.messenger.LocaleController.getString;
 
 import android.app.DatePickerDialog;
 import android.content.Context;
@@ -27,6 +30,7 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.FileLog;
+import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
@@ -65,7 +69,6 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
-import java.util.Locale;
 
 public class StatisticsActivity extends BaseFragment {
 
@@ -78,9 +81,9 @@ public class StatisticsActivity extends BaseFragment {
     private static final int MAX_SELECTED = 10;
     private static final String PINNED_KEY = "statistics_pinned";
 
-    private static final String[] PERIODS = {"День", "Неделя", "Месяц", "Год", "Всё время"};
-    private static final String[] FILTERS = {"Все", "Личные", "Группы", "Каналы", "Боты"};
-    private static final String[] TYPES = {"Текстовые", "Фото", "Видео", "Голосовые", "Кружки", "Стикеры", "GIF", "Музыка", "Файлы"};
+    private static final int[] PERIODS = {R.string.MessageStatsDay, R.string.MessageStatsWeek, R.string.MessageStatsMonth, R.string.MessageStatsYear, R.string.MessageStatsAllTime};
+    private static final int[] FILTERS = {R.string.MessageStatsFilterAll, R.string.MessageStatsFilterPrivate, R.string.MessageStatsFilterGroups, R.string.MessageStatsFilterChannels, R.string.MessageStatsFilterBots};
+    private static final int[] TYPES = {R.string.MessageStatsTypeText, R.string.MessageStatsTypePhoto, R.string.MessageStatsTypeVideo, R.string.MessageStatsTypeVoice, R.string.MessageStatsTypeRound, R.string.MessageStatsTypeSticker, R.string.MessageStatsTypeGif, R.string.MessageStatsTypeMusic, R.string.MessageStatsTypeFile};
     private static final int[] TYPE_ICONS = {R.drawable.filled_profile_edit_24, R.drawable.msg_photos, R.drawable.msg_video, R.drawable.msg_filled_data_voice, R.drawable.input_video, R.drawable.msg_sticker, R.drawable.msg_gif, R.drawable.msg_filled_data_music, R.drawable.msg_filled_data_files};
     private static final int[] TYPE_COLORS = {
         Theme.key_statisticChartLine_blue,
@@ -359,13 +362,13 @@ public class StatisticsActivity extends BaseFragment {
     }
 
     private String format(String pattern, long date) {
-        return new SimpleDateFormat(pattern, new Locale("ru")).format(date);
+        return new SimpleDateFormat(pattern, LocaleController.getInstance().getCurrentLocale()).format(date);
     }
 
     private String getPeriodTitle() {
         long from = getStart(period, offset).getTimeInMillis();
         if (period == DAY) {
-            return offset == 0 ? "Сегодня" : offset == -1 ? "Вчера" : format("d MMMM yyyy", from);
+            return offset == 0 ? getString(R.string.MessageStatsToday) : offset == -1 ? getString(R.string.MessageStatsYesterday) : format("d MMMM yyyy", from);
         }
         if (period == WEEK) {
             return getRange(from, getEnd() - 1);
@@ -373,7 +376,7 @@ public class StatisticsActivity extends BaseFragment {
         if (period == MONTH) {
             return getRange(from, getEnd() - 1);
         }
-        return period == YEAR ? format("yyyy", from) : "За всё время";
+        return period == YEAR ? format("yyyy", from) : getString(R.string.MessageStatsForAllTime);
     }
 
     private String getRange(long from, long to) {
@@ -383,18 +386,7 @@ public class StatisticsActivity extends BaseFragment {
         } else if (!format("M", from).equals(format("M", to))) {
             start = "d MMMM";
         }
-        return "с " + format(start, from) + " по " + format("d MMMM yyyy", to);
-    }
-
-    private static String plural(int n) {
-        int mod10 = n % 10, mod100 = n % 100;
-        if (mod10 == 1 && mod100 != 11) {
-            return n + " сообщение";
-        }
-        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
-            return n + " сообщения";
-        }
-        return n + " сообщений";
+        return formatString(R.string.MessageStatsRange, format(start, from), format("d MMMM yyyy", to));
     }
 
     @Override
@@ -442,7 +434,7 @@ public class StatisticsActivity extends BaseFragment {
         }
 
         simpleActionBar.setBackButtonImage(R.drawable.ic_ab_back);
-        simpleActionBar.setTitle("Статистика");
+        simpleActionBar.setTitle(getString(R.string.MessageStatsTitle));
         simpleActionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
             @Override
             public void onItemClick(int id) {
@@ -475,7 +467,7 @@ public class StatisticsActivity extends BaseFragment {
                 refreshSearch();
             }
         });
-        searchItem.setSearchFieldHint("Поиск чата");
+        searchItem.setSearchFieldHint(getString(R.string.MessageStatsSearchHint));
         pinItem = simpleActionBar.createMenu().addItem(2, R.drawable.msg_pin, getResourceProvider());
         pinItem.setVisibility(View.GONE);
         pinBackground = pinItem.getBackground();
@@ -508,7 +500,7 @@ public class StatisticsActivity extends BaseFragment {
         });
         searchFiltersView.setVisibility(View.GONE);
 
-        searchEmpty = createEmpty(context, "Ничего не найдено", "Попробуйте изменить запрос");
+        searchEmpty = createEmpty(context, getString(R.string.MessageStatsNotFound), getString(R.string.MessageStatsChangeQuery));
         searchEmpty.setVisibility(View.GONE);
         frameLayout.addView(searchEmpty, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 
@@ -553,7 +545,7 @@ public class StatisticsActivity extends BaseFragment {
         };
         header.addView(chart, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 200));
 
-        chartEmpty = createEmpty(context, "Нет сообщений", "");
+        chartEmpty = createEmpty(context, getString(R.string.MessageStatsNoMessages), "");
         chartEmpty.setVisibility(View.GONE);
         View emptyContent = (View) chartEmpty.stickerView.getParent();
         ((FrameLayout.LayoutParams) emptyContent.getLayoutParams()).setMargins(dp(16), 0, dp(16), 0);
@@ -564,7 +556,7 @@ public class StatisticsActivity extends BaseFragment {
         header.addView(chartEmpty, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 200));
 
         TextView title = createText(context, 20, Theme.key_windowBackgroundWhiteBlackText, true);
-        title.setText("Ваши сообщения");
+        title.setText(getString(R.string.MessageStatsYourMessages));
         header.addView(title, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
 
         FrameLayout navigation = new FrameLayout(context);
@@ -594,7 +586,7 @@ public class StatisticsActivity extends BaseFragment {
 
         for (int i = 0; i < TYPES.length; i++) {
             final int index = i;
-            cells[i] = new TypeRow(context, TYPES[i], TYPE_ICONS[i]);
+            cells[i] = new TypeRow(context, getString(TYPES[i]), TYPE_ICONS[i]);
             cells[i].setForeground(Theme.getSelectorDrawable(false));
             cells[i].setOnClickListener(v -> toggle(index));
         }
@@ -607,7 +599,7 @@ public class StatisticsActivity extends BaseFragment {
 
         moreView = new FrameLayout(context);
         ButtonWithCounterView more = new ButtonWithCounterView(context, getResourceProvider()).setRound();
-        more.setText("Показать больше", false);
+        more.setText(getString(R.string.MessageStatsShowMore), false);
         more.setOnClickListener(v -> {
             limit += PAGE;
             list.adapter.update(true);
@@ -624,7 +616,7 @@ public class StatisticsActivity extends BaseFragment {
         ViewPagerFixed.TabsView tabs = new ViewPagerFixed.TabsView(context, true, ViewPagerFixed.SELECTOR_TYPE_BUBBLE_STYLE, getResourceProvider());
         tabs.tabMarginDp = 10;
         for (int i = 0; i < FILTERS.length; i++) {
-            tabs.addTab(i, FILTERS[i]);
+            tabs.addTab(i, getString(FILTERS[i]));
         }
         tabs.setDelegate(new ViewPagerFixed.TabsView.TabsViewDelegate() {
             @Override
@@ -676,7 +668,7 @@ public class StatisticsActivity extends BaseFragment {
         ItemOptions options = ItemOptions.makeOptions(this, periodView);
         for (int i = 0; i < PERIODS.length; i++) {
             final int index = i;
-            options.addChecked(period == i, PERIODS[i], () -> {
+            options.addChecked(period == i, getString(PERIODS[i]), () -> {
                 period = index;
                 offset = 0;
                 limit = PAGE;
@@ -684,7 +676,7 @@ public class StatisticsActivity extends BaseFragment {
             });
         }
         options.addGap();
-        options.add(R.drawable.msg_calendar2, "Выбрать день", this::pickDate);
+        options.add(R.drawable.msg_calendar2, getString(R.string.MessageStatsPickDay), this::pickDate);
         options.show();
     }
 
@@ -725,7 +717,7 @@ public class StatisticsActivity extends BaseFragment {
         }
         if (!selected.remove(dialogId)) {
             if (selected.size() >= MAX_SELECTED) {
-                BulletinFactory.of(this).createSimpleBulletin(R.raw.chats_infotip, "Можно выбрать не больше " + MAX_SELECTED + " чатов").show();
+                BulletinFactory.of(this).createSimpleBulletin(R.raw.chats_infotip, formatString(R.string.MessageStatsSelectLimit, MAX_SELECTED)).show();
                 return;
             }
             selected.add(dialogId);
@@ -744,7 +736,7 @@ public class StatisticsActivity extends BaseFragment {
         boolean active = !selected.isEmpty();
         searchItem.setVisibility(active ? View.GONE : View.VISIBLE);
         pinItem.setVisibility(active ? View.VISIBLE : View.GONE);
-        simpleActionBar.setTitle(active ? String.valueOf(selected.size()) : "Статистика");
+        simpleActionBar.setTitle(active ? String.valueOf(selected.size()) : getString(R.string.MessageStatsTitle));
         if (!active) {
             return;
         }
@@ -860,7 +852,7 @@ public class StatisticsActivity extends BaseFragment {
         boolean empty = !loading && visible == 0;
         chart.setVisibility(empty ? View.GONE : View.VISIBLE);
         chartEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
-        chartEmpty.subtitle.setText(total == 0 ? "За это время вы ничего не отправляли" : "Включите типы сообщений ниже");
+        chartEmpty.subtitle.setText(total == 0 ? getString(R.string.MessageStatsNothingSent) : getString(R.string.MessageStatsEnableTypes));
         if (!loading && !empty) {
             chart.setCenterTextSize(dp(visible > 99999 ? 30 : visible > 999 ? 36 : 44));
             chart.setSegments(visible, true, segments);
@@ -924,14 +916,14 @@ public class StatisticsActivity extends BaseFragment {
 
     private void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         items.add(UItem.asCustomShadow(1, header));
-        items.add(UItem.asHeader("Типы сообщений"));
+        items.add(UItem.asHeader(getString(R.string.MessageStatsTypes)));
         for (int i = 0; i < TYPES.length; i++) {
             items.add(UItem.asCustom(100 + i, cells[i]));
         }
-        items.add(UItem.asShadow("Учитываются только сообщения, сохранённые на этом устройстве."));
+        items.add(UItem.asShadow(getString(R.string.MessageStatsLocalOnly)));
 
         items.add(UItem.asCustomShadow(3, filtersView));
-        items.add(UItem.asHeader("Активные чаты"));
+        items.add(UItem.asHeader(getString(R.string.MessageStatsActiveChats)));
 
         ArrayList<Long> chats = getTopChats();
         int shown = Math.min(limit, chats.size());
@@ -941,7 +933,7 @@ public class StatisticsActivity extends BaseFragment {
             items.add(createChatItem(topCells, dialogId, value == null ? 0 : value, i < shown - 1, true));
         }
         if (chats.isEmpty()) {
-            items.add(UItem.asShadow(loading ? "Загрузка…" : "Здесь пока нет чатов"));
+            items.add(UItem.asShadow(loading ? getString(R.string.MessageStatsLoading) : getString(R.string.MessageStatsNoChats)));
             return;
         }
         if (shown < chats.size()) {
@@ -979,7 +971,7 @@ public class StatisticsActivity extends BaseFragment {
         if (found.isEmpty()) {
             return;
         }
-        items.add(UItem.asGraySection("Чаты"));
+        items.add(UItem.asGraySection(getString(R.string.MessageStatsChats)));
         for (int i = 0; i < found.size(); i++) {
             long dialogId = found.get(i);
             items.add(createChatItem(searchCells, dialogId, all.get(dialogId), i < found.size() - 1, false));
@@ -1011,7 +1003,7 @@ public class StatisticsActivity extends BaseFragment {
         boolean self = dialogId == getUserConfig().getClientUserId();
         cell.useSeparator = divider;
         cell.pinned = selectable && !self && pinned.contains(dialogId);
-        cell.setData(peers.get(dialogId), null, getName(dialogId), plural(messages), false, self);
+        cell.setData(peers.get(dialogId), null, getName(dialogId), formatPluralString("MessageStatsCount", messages), false, self);
         cell.setChecked(selectable && selected.contains(dialogId), !created);
         cell.invalidate();
         return UItem.asCustom(cell.getId(), cell);
@@ -1019,7 +1011,7 @@ public class StatisticsActivity extends BaseFragment {
 
     private String getName(long dialogId) {
         if (dialogId == getUserConfig().getClientUserId()) {
-            return "Избранное";
+            return getString(R.string.MessageStatsSavedMessages);
         }
         TLObject peer = peers.get(dialogId);
         if (peer instanceof TLRPC.User) {
