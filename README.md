@@ -4,6 +4,8 @@ A message statistics concept for Telegram on Android. This is an unofficial fork
 
 The new screen opens from **Settings → Statistics** and shows what you send, how much, and in which chats.
 
+https://github.com/user-attachments/assets/acd3a203-f055-457e-83d3-5d2333cf94e7
+
 > **Note:** accurate statistics require server support. This concept counts only the messages stored on your device, so history that was never loaded is missing from the numbers.
 
 ## Features
