@@ -575,8 +575,8 @@ public class CacheChart extends View implements Theme.Colorable {
             topCompleteText.setText("0", animated);
 
             bottomCompleteText.setText(bottomText.getText(), false);
-            bottomText.setText("KB", animated);
-            bottomCompleteText.setText("KB", animated);
+            bottomText.setText(emptyUnit(), animated);
+            bottomCompleteText.setText(emptyUnit(), animated);
             for (int i = 0; i < sectors.length; ++i) {
                 sectors[i].textAlpha = 0;
                 if (!animated) {
@@ -622,8 +622,8 @@ public class CacheChart extends View implements Theme.Colorable {
             topText.setText("0", animated);
             topCompleteText.setText("0", animated);
             bottomCompleteText.setText(bottomText.getText(), false);
-            bottomText.setText("KB", animated);
-            bottomCompleteText.setText("KB", animated);
+            bottomText.setText(emptyUnit(), animated);
+            bottomCompleteText.setText(emptyUnit(), animated);
             for (int i = 0; i < sectors.length; ++i) {
                 sectors[i].textAlpha = 0;
                 if (!animated) {
@@ -715,7 +715,7 @@ public class CacheChart extends View implements Theme.Colorable {
             k++;
         }
 
-        String[] fileSize = AndroidUtilities.formatFileSize(segmentsSum, true, true).split(" ");
+        String[] fileSize = formatTotal(segmentsSum);
         String top = fileSize.length > 0 ? fileSize[0] : "";
         if (top.length() >= 4 && segmentsSum < 1024L * 1024L * 1024L) {
             top = top.split("\\.")[0];
@@ -821,7 +821,7 @@ public class CacheChart extends View implements Theme.Colorable {
         if (type == TYPE_CACHE) {
             float textAlpha = (1f - loading) * (1f - complete);
             float topTextX = chartBounds.centerX();
-            float topTextY = chartBounds.centerY() - dpf2(5);
+            float topTextY = chartBounds.centerY() + topTextOffset();
             wouldUpdate = drawAnimatedText(canvas, topText, topTextX, topTextY, 1f, textAlpha) || wouldUpdate;
 
             float bottomTextX = chartBounds.centerX();
@@ -924,6 +924,23 @@ public class CacheChart extends View implements Theme.Colorable {
         textDrawable.draw(canvas);
         canvas.restore();
         return textDrawable.isAnimating();
+    }
+
+    protected String[] formatTotal(long sum) {
+        return AndroidUtilities.formatFileSize(sum, true, true).split(" ");
+    }
+
+    protected float topTextOffset() {
+        return -dpf2(5);
+    }
+
+    public void setCenterTextSize(float size) {
+        topText.setTextSize(size);
+        topCompleteText.setTextSize(size);
+    }
+
+    protected String emptyUnit() {
+        return "KB";
     }
 
     protected int heightDp() {
