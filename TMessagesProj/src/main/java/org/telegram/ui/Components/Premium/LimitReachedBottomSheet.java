@@ -1809,7 +1809,7 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView imp
                 currentValue = MessagesController.getInstance(currentAccount).dialogFilters.size() - 1;
             } else if (type == TYPE_ACCOUNTS) {
                 currentValue = UserConfig.getActivatedAccountsCount();
-            } else if (type == TYPE_PIN_DIALOGS) {
+            } else if (type == TYPE_PIN_DIALOGS && currentValue < 0) {
                 int pinnedCount = 0;
                 ArrayList<TLRPC.Dialog> dialogs = MessagesController.getInstance(currentAccount).getDialogs(0);
                 for (int a = 0, N = dialogs.size(); a < N; a++) {
